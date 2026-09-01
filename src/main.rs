@@ -8,7 +8,7 @@ use crossterm::{
     cursor,
     event::{self, Event},
     style::{Color, Print},
-    terminal::{self, size, Clear, ClearType},
+    terminal::{self, size, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen},
     ExecutableCommand,
 };
 #[cfg(not(target_os = "macos"))]
@@ -183,7 +183,7 @@ fn main() -> io::Result<()> {
     .expect("Error setting Ctrl-C handler");
 
     let mut stdout = stdout();
-    
+
     // OSC title sequences are harmlessly ignored by terminals that do not support them
     let update_title = !args.no_title
         && stdout.is_terminal()
@@ -249,6 +249,7 @@ fn run_fullscreen_timer(
     terminal_title: &mut render::TerminalTitle,
 ) -> io::Result<bool> {
     terminal::enable_raw_mode()?;
+    stdout.execute(EnterAlternateScreen)?;
     stdout.execute(cursor::Hide)?;
     stdout.execute(Clear(ClearType::All))?;
 
@@ -289,9 +290,7 @@ fn run_fullscreen_timer(
     )?;
 
     stdout.execute(cursor::Show)?;
-    let (_, rows) = size()?;
-    stdout.execute(cursor::MoveTo(0, rows - 1))?;
-    stdout.execute(Print("\n"))?;
+    stdout.execute(LeaveAlternateScreen)?;
     terminal::disable_raw_mode()?;
 
     Ok(finished)
