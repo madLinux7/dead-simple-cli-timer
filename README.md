@@ -27,6 +27,7 @@ You can also install a [non-audio features version](#audio-free--headless-cargo-
 
 ## Table of Contents
 
+- [What's new?](#whats-new-)
 - [Features](#features)
 - [Usage](#usage)
   - [TUI / Interactive mode](#tui--interactive-mode-no-arguments)
@@ -40,6 +41,15 @@ You can also install a [non-audio features version](#audio-free--headless-cargo-
 - [Build from Source](#build-from-source)
 - [Contributing](#contributing)
 - [Acknowledgements](#-acknowledgements-)
+
+## What's new? ✨
+
+### v1.2.1 brings you terminal window titles and proper alternate screen
+
+![demo_manual](https://raw.githubusercontent.com/madLinux7/dstimer-artifacts/refs/heads/main/timer_title.png)
+
+- Shows the remaining time as title in supported terminals like [Alacritty](https://github.com/alacritty/alacritty)
+- In fullscreen mode dstimer enters a proper alternate screen, preventing infinite scrollback loops in terminals like [Windows Terminal](https://github.com/microsoft/terminal)
 
 ## Features
 
@@ -61,10 +71,11 @@ You can also install a [non-audio features version](#audio-free--headless-cargo-
 | `--url` | `-u` | URL to call (HTTP GET) when timer finishes |
 | `--inline` | `-i` | Inline mode (see below) |
 | `--silent` | | Suppress desktop notifications |
+| `--no-title` | | Do not show the remaining time in the terminal tab/window title |
 
 The positional argument can be a **time value** (`dstimer 25:00`) or a **preset name** (`dstimer pomodoro`). See [Configuration](#configuration) below.
 
-### **TUI / Interactive mode** (no arguments):
+### TUI / Interactive mode (no arguments):
 
 ```bash
 dstimer
@@ -75,6 +86,10 @@ You'll be prompted to enter a duration, an optional audio file path, and an opti
 ![demo_manual](https://raw.githubusercontent.com/madLinux7/dstimer-artifacts/refs/heads/main/demo_manual.gif)
 
 ### Fullscreen mode
+
+> Fullscreen mode uses the terminal's alternate screen, so the timer redraw does
+not add frames to your normal scrollback. Your original terminal contents are
+restored when the timer exits.
 
 ```bash
 dstimer # starts interactive mode
