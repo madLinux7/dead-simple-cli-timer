@@ -46,7 +46,7 @@ You can also install a [non-audio features version](#audio-free--headless-cargo-
 
 ### v1.2.1 brings you terminal window titles and proper alternate screen
 
-![demo_manual](https://raw.githubusercontent.com/madLinux7/dstimer-artifacts/refs/heads/main/timer_title.png)
+![Alacritty Terminal with dstimer current-time title](https://raw.githubusercontent.com/madLinux7/dstimer-artifacts/refs/heads/main/timer_title.png)
 
 - Shows the remaining time as title in supported terminals like [Alacritty](https://github.com/alacritty/alacritty)
 - In fullscreen mode dstimer enters a proper alternate screen, preventing infinite scrollback loops in terminals like [Windows Terminal](https://github.com/microsoft/terminal)
