@@ -15,7 +15,7 @@ use crossterm::{
 use notify_rust::Notification;
 
 use std::{
-    io::{self, stdout},
+    io::{self, stdout, IsTerminal},
     path::PathBuf,
     sync::atomic::{AtomicBool, Ordering},
     sync::Arc,
@@ -53,6 +53,10 @@ struct Args {
     /// Inline mode: show timer on current line without clearing the screen
     #[arg(short, long)]
     inline: bool,
+
+    /// Do not show the remaining time in the terminal tab/window title
+    #[arg(long)]
+    no_title: bool,
 }
 
 /// Parse a time string in HH:MM:SS, MM:SS, or SS format into total seconds.
@@ -179,6 +183,12 @@ fn main() -> io::Result<()> {
     .expect("Error setting Ctrl-C handler");
 
     let mut stdout = stdout();
+    
+    // OSC title sequences are harmlessly ignored by terminals that do not support them
+    let update_title = !args.no_title
+        && stdout.is_terminal()
+        && std::env::var("TERM").is_ok_and(|term| term != "dumb");
+    let mut terminal_title = render::TerminalTitle::new(update_title);
 
     let finished = if eff.inline {
         if has_explicit_duration {
@@ -194,6 +204,7 @@ fn main() -> io::Result<()> {
             &audio_path,
             &url,
             eff.silent,
+            &mut terminal_title,
         )?
     } else {
         run_fullscreen_timer(
@@ -205,6 +216,7 @@ fn main() -> io::Result<()> {
             &audio_path,
             &url,
             eff.silent,
+            &mut terminal_title,
         )?
     };
 
@@ -234,6 +246,7 @@ fn run_fullscreen_timer(
     audio_path: &Option<PathBuf>,
     url: &Option<String>,
     silent: bool,
+    terminal_title: &mut render::TerminalTitle,
 ) -> io::Result<bool> {
     terminal::enable_raw_mode()?;
     stdout.execute(cursor::Hide)?;
@@ -253,6 +266,7 @@ fn run_fullscreen_timer(
         let remaining = duration.saturating_sub(elapsed);
         let progress = elapsed.as_secs_f64() / duration.as_secs_f64();
 
+        terminal_title.refresh(stdout, remaining)?;
         render::draw_timer(stdout, remaining, progress, get_color(progress))?;
         thread::sleep(Duration::from_millis(50));
     }
@@ -292,6 +306,7 @@ fn run_inline_timer(
     audio_path: &Option<PathBuf>,
     url: &Option<String>,
     silent: bool,
+    terminal_title: &mut render::TerminalTitle,
 ) -> io::Result<bool> {
     terminal::enable_raw_mode()?;
     stdout.execute(cursor::Hide)?;
@@ -313,6 +328,7 @@ fn run_inline_timer(
         let remaining = duration.saturating_sub(elapsed);
         let progress = elapsed.as_secs_f64() / duration.as_secs_f64();
 
+        terminal_title.refresh(stdout, remaining)?;
         render::draw_inline_timer(stdout, timer_row, remaining, progress, get_color(progress))?;
         thread::sleep(Duration::from_millis(50));
     }

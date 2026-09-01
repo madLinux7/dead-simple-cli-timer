@@ -76,6 +76,33 @@ pub fn draw_timer(
     Ok(())
 }
 
+/// Refreshes the terminal title only when its displayed second changes.
+pub struct TerminalTitle {
+    enabled: bool,
+    displayed_second: Option<u64>,
+}
+
+impl TerminalTitle {
+    pub fn new(enabled: bool) -> Self {
+        Self {
+            enabled,
+            displayed_second: None,
+        }
+    }
+
+    pub fn refresh(&mut self, stdout: &mut io::Stdout, remaining: Duration) -> io::Result<()> {
+        let remaining_second = remaining.as_secs();
+        if !self.enabled || self.displayed_second == Some(remaining_second) {
+            return Ok(());
+        }
+
+        let title = format!("{} — dstimer", format_time(remaining));
+        stdout.execute(terminal::SetTitle(title))?.flush()?;
+        self.displayed_second = Some(remaining_second);
+        Ok(())
+    }
+}
+
 /// Format remaining time as a string.
 fn format_time(remaining: Duration) -> String {
     let total_secs = remaining.as_secs();
